@@ -1,5 +1,13 @@
 # Changelog
 
+## 2
+
+- Calendar: monthly rules by weekday (e.g. 2nd Tuesday, last Friday), BYMONTHDAY and BYSETPOS.
+- Calendar: events on the 31st skip shorter months; February 29 repeats only in leap years.
+- Calendar: yearly rules with BYMONTH and BYDAY (e.g. 4th Thursday of November).
+- Calendar: events with a time zone (TZID) show at the right local time, also across daylight saving changes.
+- Screenshots use plain colour images.
+
 ## 1 — first public version
 
 - Analog clock that follows the theme colour.
