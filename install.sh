@@ -23,7 +23,8 @@ gnome-extensions pack extension \
     --force \
     --out-dir=build \
     --podir=../po \
-    --extra-source=themes.js
+    --extra-source=themes.js \
+    --extra-source=ical.js
 gnome-extensions install --force "build/$UUID.shell-extension.zip"
 
 echo
