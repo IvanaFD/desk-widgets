@@ -1,0 +1,17 @@
+# Changelog
+
+## 1 — first public version
+
+- Analog clock that follows the theme colour.
+- Google Calendar-style week calendar:
+  - several iCal calendars, each with its own colour (16-colour palette);
+  - a "now" line that the view follows through the day;
+  - all-day events, recurring events (daily, weekly, monthly, yearly; exceptions and moved instances);
+  - warnings for calendars that cannot be loaded.
+- Spotify widget with cover art and playback controls (MPRIS).
+- Photo album slideshow of any folder.
+- To-do list that keeps tasks until they are checked off.
+- Colour themes: Pink, Blue, Green, Purple, Orange, Graphite, system accent colour and custom colour.
+- Preferences window: theme, size, visible widgets, photo folder and interval.
+- English and Spanish; localised dates; 12 h / 24 h time following GNOME.
+- Private data stored only locally (`~/.config/desk-widgets`, calendars file is 0600).
