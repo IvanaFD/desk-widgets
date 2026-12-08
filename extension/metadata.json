@@ -1,0 +1,10 @@
+{
+  "uuid": "desk-widgets@ivanafd.github.io",
+  "name": "Desk Widgets",
+  "description": "Desktop widgets for GNOME: analog clock, Google Calendar-style week view (iCal), Spotify, photo album and a to-do list. Colour themes included.",
+  "shell-version": ["51"],
+  "settings-schema": "org.gnome.shell.extensions.desk-widgets",
+  "gettext-domain": "desk-widgets",
+  "url": "https://github.com/IvanaFD/desk-widgets",
+  "version": 1
+}

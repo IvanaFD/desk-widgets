@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist gettext-domain="desk-widgets">
+  <schema id="org.gnome.shell.extensions.desk-widgets"
+          path="/org/gnome/shell/extensions/desk-widgets/">
+
+    <key name="theme" type="s">
+      <choices>
+        <choice value="pink"/><choice value="blue"/><choice value="green"/>
+        <choice value="purple"/><choice value="orange"/><choice value="graphite"/>
+        <choice value="system"/><choice value="custom"/>
+      </choices>
+      <default>'pink'</default>
+      <summary>Colour theme</summary>
+    </key>
+    <key name="custom-color" type="s">
+      <default>'#c8246b'</default>
+      <summary>Accent colour used by the custom theme (#rrggbb)</summary>
+    </key>
+    <key name="tile-size" type="i">
+      <range min="160" max="320"/>
+      <default>220</default>
+      <summary>Size of a small widget in pixels</summary>
+    </key>
+
+    <key name="show-clock" type="b"><default>true</default><summary>Show the clock</summary></key>
+    <key name="show-calendar" type="b"><default>true</default><summary>Show the calendar</summary></key>
+    <key name="show-music" type="b"><default>true</default><summary>Show the Spotify widget</summary></key>
+    <key name="show-photos" type="b"><default>true</default><summary>Show the photo album</summary></key>
+    <key name="show-todo" type="b"><default>true</default><summary>Show the to-do list</summary></key>
+
+    <key name="photo-folder" type="s">
+      <default>''</default>
+      <summary>Photo album folder (empty: Pictures/Album)</summary>
+    </key>
+    <key name="photo-seconds" type="i">
+      <range min="5" max="3600"/>
+      <default>60</default>
+      <summary>Seconds between photos</summary>
+    </key>
+  </schema>
+</schemalist>
