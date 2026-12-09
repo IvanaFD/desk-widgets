@@ -22,6 +22,12 @@
       <summary>Size of a small widget in pixels</summary>
     </key>
 
+    <key name="clock-style" type="s">
+      <choices><choice value="analog"/><choice value="digital"/></choices>
+      <default>'analog'</default>
+      <summary>Clock style</summary>
+    </key>
+
     <key name="show-clock" type="b"><default>true</default><summary>Show the clock</summary></key>
     <key name="show-calendar" type="b"><default>true</default><summary>Show the calendar</summary></key>
     <key name="show-music" type="b"><default>true</default><summary>Show the Spotify widget</summary></key>

@@ -94,6 +94,17 @@ export default class DeskWidgetsPrefs extends ExtensionPreferences {
         settings.connect('changed::custom-color', sync);
         sync();
 
+        const clockGroup = new Adw.PreferencesGroup({title: _('Clock')});
+        page.add(clockGroup);
+        const styles = [['analog', _('Analog')], ['digital', _('Digital')]];
+        const styleRow = new Adw.ComboRow({
+            title: _('Clock style'),
+            model: Gtk.StringList.new(styles.map(([, label]) => label)),
+        });
+        styleRow.selected = Math.max(0, styles.findIndex(([id]) => id === settings.get_string('clock-style')));
+        styleRow.connect('notify::selected', () => settings.set_string('clock-style', styles[styleRow.selected][0]));
+        clockGroup.add(styleRow);
+
         const sizeGroup = new Adw.PreferencesGroup({title: _('Size')});
         page.add(sizeGroup);
         const size = new Adw.SpinRow({
@@ -115,7 +126,7 @@ export default class DeskWidgetsPrefs extends ExtensionPreferences {
         const shown = new Adw.PreferencesGroup({title: _('Visible widgets')});
         page.add(shown);
         for (const [key, title, subtitle] of [
-            ['show-clock', _('Clock'), _('Analog clock')],
+            ['show-clock', _('Clock'), _('Analog or digital clock')],
             ['show-calendar', _('Calendar'), _('Week view of your iCal / Google calendars')],
             ['show-music', _('Spotify'), _('Now playing, with playback controls')],
             ['show-photos', _('Photos'), _('Slideshow of a folder')],

@@ -202,6 +202,68 @@ class ClockWidget {
     }
 }
 
+// ---------------------------------------------------------------- Digital clock
+
+class DigitalClockWidget {
+    constructor() {
+        this.actor = new St.BoxLayout({
+            style_class: 'wr-tile wr-dclock',
+            orientation: Clutter.Orientation.VERTICAL,
+            width: TILE,
+            height: TILE,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        const center = {x_align: Clutter.ActorAlign.CENTER};
+        this._day = new St.Label({style_class: 'wr-dclock-day', ...center,
+            style: `font-size: ${Math.round(12 * K)}px;`});
+        const row = new St.BoxLayout({style_class: 'wr-dclock-row', ...center});
+        this._time = new St.Label({style_class: 'wr-dclock-time',
+            style: `font-size: ${Math.round(46 * K)}px;`});
+        this._ampm = new St.Label({style_class: 'wr-dclock-ampm', y_align: Clutter.ActorAlign.END,
+            style: `font-size: ${Math.round(13 * K)}px; padding-bottom: ${Math.round(9 * K)}px;`});
+        row.add_child(this._time);
+        row.add_child(this._ampm);
+        this._date = new St.Label({style_class: 'wr-dclock-date', ...center,
+            style: `font-size: ${Math.round(13 * K)}px;`});
+        for (const l of [this._day, this._date])
+            l.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
+        this.actor.add_child(new St.Widget({y_expand: true}));
+        this.actor.add_child(this._day);
+        this.actor.add_child(row);
+        this.actor.add_child(this._date);
+        this.actor.add_child(new St.Widget({y_expand: true}));
+
+        this._update();
+        this._timer = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 1, () => {
+            this._update();
+            return GLib.SOURCE_CONTINUE;
+        });
+    }
+
+    _update() {
+        const now = GLib.DateTime.new_now_local();
+        const time = now.format(CLOCK_12H ? '%-I:%M' : '%H:%M');
+        if (time === this._last)
+            return;
+        this._last = time;
+        this._time.text = time;
+        this._ampm.text = CLOCK_12H ? (now.format('%p') ?? '') : '';
+        this._ampm.visible = CLOCK_12H;
+        this._day.text = (now.format('%A') ?? '').toUpperCase();
+        // TRANSLATORS: date under the digital clock, in GLib strftime format
+        // (%B month name, %-d day number). E.g. Spanish: "%-d de %B".
+        const date = now.format(_('%B %-d')) ?? '';
+        this._date.text = date.charAt(0).toUpperCase() + date.slice(1);
+    }
+
+    destroy() {
+        if (this._timer)
+            GLib.source_remove(this._timer);
+        this._timer = 0;
+        this.actor.destroy();
+    }
+}
+
 // ---------------------------------------------------------------- Calendar (Google Calendar-like week view)
 
 // marks a string for translation; it is translated later, when shown
@@ -1433,7 +1495,7 @@ function themeCss(accent, light) {
     const [tr, tg, tb] = hexToRgb(mix('#160e14', accent, 0.06));
     return `
 .wr-tile { background-color: rgba(${tr}, ${tg}, ${tb}, 0.58); }
-.wr-music-src, .wr-todo-title, .wr-todo-add, .wr-wk-dow.today, .wr-wk-set-title { color: ${light}; }
+.wr-music-src, .wr-todo-title, .wr-todo-add, .wr-wk-dow.today, .wr-wk-set-title, .wr-dclock-day { color: ${light}; }
 .wr-btn-play, .wr-todo-check.checked, .wr-wk-num.today { background-color: ${accent}; }
 .wr-btn-play:hover { background-color: ${mix(accent, '#ffffff', 0.12)}; }
 .wr-todo-check { border: 2px solid ${accent}; }
@@ -1581,8 +1643,10 @@ export default class DeskWidgets extends Extension {
         CLOCK_12H = this._iface.get_string('clock-format') === '12h';
         this._cfg = loadConfig();
 
-        if (s.get_boolean('show-clock'))
-            this._clock = new ClockWidget();
+        if (s.get_boolean('show-clock')) {
+            this._clock = s.get_string('clock-style') === 'digital'
+                ? new DigitalClockWidget() : new ClockWidget();
+        }
         if (s.get_boolean('show-calendar'))
             this._cal = new CalendarWidget(this._cfg, this._session, WIDE, TILE * 2 + GAP);
         if (s.get_boolean('show-music'))

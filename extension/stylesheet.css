@@ -10,6 +10,14 @@
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
 }
 
+/* ---------- Digital clock ---------- */
+.wr-dclock { padding: 10px; spacing: 2px; }
+.wr-dclock-day { font-weight: 800; }
+.wr-dclock-row { spacing: 4px; }
+.wr-dclock-time { color: #ffffff; font-weight: 300; font-feature-settings: "tnum"; }
+.wr-dclock-ampm { color: rgba(255, 255, 255, 0.7); font-weight: 700; }
+.wr-dclock-date { color: rgba(255, 255, 255, 0.65); font-weight: 500; }
+
 /* ---------- Spotify ---------- */
 .wr-music { padding: 18px; spacing: 18px; }
 .wr-art {
