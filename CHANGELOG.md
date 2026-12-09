@@ -1,5 +1,11 @@
 # Changelog
 
+## 3
+
+- Fixed: changing the theme, widget size or any other setting froze the desktop until a reboot.
+- Fixed: after switching between light and dark style, a new theme colour was not applied.
+- Settings now apply instantly without restyling the shell when the colour has not changed.
+
 ## 2
 
 - Calendar: monthly rules by weekday (e.g. 2nd Tuesday, last Friday), BYMONTHDAY and BYSETPOS.
