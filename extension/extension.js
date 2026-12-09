@@ -1457,9 +1457,14 @@ export default class DeskWidgets extends Extension {
             if (key === 'clock-format' || (key === 'accent-color' && this._settings.get_string('theme') === 'system'))
                 this._queueRebuild();
         });
-        // a new shell theme drops our generated stylesheet: load it again
+        // a new shell theme drops our generated stylesheet: load it again.
+        // Loading or unloading a stylesheet also emits 'changed', so ignore
+        // our own changes (otherwise this loops forever and freezes the shell).
         this._themeCtx = St.ThemeContext.get_for_stage(global.stage);
-        this._themeCtxId = this._themeCtx.connect('changed', () => this._loadThemeCss());
+        this._themeCtxId = this._themeCtx.connect('changed', () => {
+            if (!this._loadingCss)
+                this._loadThemeCss();
+        });
         this._monitorsId = Main.layoutManager.connect('monitors-changed', () => this._place());
     }
 
@@ -1501,21 +1506,51 @@ export default class DeskWidgets extends Extension {
         return THEMES[theme] ?? THEMES.pink;
     }
 
+    // Loads the accent stylesheet; does nothing if the colour and the shell
+    // theme are the same as last time (restyling the whole shell is costly).
     _loadThemeCss() {
-        this._unloadThemeCss();
         const {accent, light} = this._accent();
+        const theme = St.ThemeContext.get_for_stage(global.stage).get_theme();
         ACCENT = accent;
-        const path = GLib.build_filenamev([cacheDir(), `theme-${accent.slice(1)}.css`]);
-        GLib.file_set_contents(path, themeCss(accent, light));
-        this._cssFile = Gio.File.new_for_path(path);
-        this._cssTheme = St.ThemeContext.get_for_stage(global.stage).get_theme();
-        this._cssTheme.load_stylesheet(this._cssFile);
+        if (accent === this._cssAccent && theme === this._cssTheme)
+            return;
+        this._loadingCss = true;
+        try {
+            // GNOME copies extension stylesheets into a new shell theme, so remove
+            // every copy of ours before adding the new colours
+            this._removeThemeCss(theme);
+            if (this._cssTheme && this._cssTheme !== theme)
+                this._removeThemeCss(this._cssTheme);
+            const path = GLib.build_filenamev([cacheDir(), `theme-${accent.slice(1)}.css`]);
+            GLib.file_set_contents(path, themeCss(accent, light));
+            this._cssFile = Gio.File.new_for_path(path);
+            this._cssTheme = theme;
+            this._cssAccent = accent;
+            theme.load_stylesheet(this._cssFile);
+        } catch (e) {
+            console.error(`${LOG} theme: ${e.message}`);
+        } finally {
+            this._loadingCss = false;
+        }
     }
 
     _unloadThemeCss() {
-        if (this._cssFile && this._cssTheme)
-            this._cssTheme.unload_stylesheet(this._cssFile);
-        this._cssFile = this._cssTheme = null;
+        const theme = St.ThemeContext.get_for_stage(global.stage).get_theme();
+        this._removeThemeCss(theme);
+        if (this._cssTheme && this._cssTheme !== theme)
+            this._removeThemeCss(this._cssTheme);
+        this._cssFile = this._cssTheme = this._cssAccent = null;
+    }
+
+    // unloads all our generated theme-*.css files from a shell theme
+    _removeThemeCss(theme) {
+        const prefix = GLib.build_filenamev([cacheDir(), 'theme-']);
+        for (let guard = 0; guard < 20; guard++) {
+            const ours = theme.get_custom_stylesheets().filter(f => f.get_path()?.startsWith(prefix));
+            if (!ours.length)
+                return;
+            ours.forEach(f => theme.unload_stylesheet(f));
+        }
     }
 
     // ---------- widgets
