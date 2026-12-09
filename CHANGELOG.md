@@ -1,5 +1,9 @@
 # Changelog
 
+## 4
+
+- New: digital clock style (weekday, time and date in your language; 12 h or 24 h). Choose it in Settings → Appearance → Clock style.
+
 ## 3
 
 - Fixed: changing the theme, widget size or any other setting froze the desktop until a reboot.
