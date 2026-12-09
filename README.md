@@ -1,6 +1,6 @@
 # Desk Widgets
 
-Desktop widgets for GNOME Shell: an analog or digital clock, a Google Calendar-style week view, Spotify controls, a photo album and a to-do list, with colour themes.
+Desktop widgets for GNOME Shell: an analog or digital clock, a Google Calendar-style calendar (day, week, month or agenda), Spotify controls, a photo album and a to-do list, with colour themes.
 
 **[English](#english)** · **[Español](#español)**
 
@@ -13,7 +13,7 @@ Desktop widgets for GNOME Shell: an analog or digital clock, a Google Calendar-s
 ### Features
 
 - **Clock**: analog or digital. The analog second hand and the digital weekday use your theme colour.
-- **Week calendar**: Google Calendar-style week view with coloured event blocks and a red "now" line. The view follows the current time as the day goes by. You can still scroll back or ahead, and a minute after you stop it returns to now.
+- **Calendar**: Google Calendar-style, with four views: **day**, **week**, **month** and **agenda** (the next two weeks as a list). Day and week have coloured event blocks and a red "now" line that stays in view as the day goes by. You can still scroll back or ahead, and a minute after you stop it returns to now.
 - **Multiple calendars**: add any iCal (`.ics`) address (Google, Outlook, Nextcloud, iCloud…) and give each one its own colour.
 - **Spotify**: song, artist, cover art and playback controls. Click the cover to open Spotify.
 - **Photo album**: slideshow of a folder with a soft crossfade. Click to skip to the next photo.
@@ -41,8 +41,14 @@ Open **Extensions → Desk Widgets → ⚙ Settings**.
 |---|---|
 | ![Appearance settings](docs/prefs-appearance.jpg) | ![Widgets settings](docs/prefs-widgets.jpg) |
 
-- **Appearance**: theme, custom colour, clock style and widget size.
+- **Appearance**: theme, custom colour, clock style, calendar view and widget size.
 - **Widgets**: choose which widgets are shown, the photo folder (default `Pictures/Album`) and how often photos change.
+
+### Calendar views
+
+Click the view button (**Week**) on the calendar to switch between **Day → Week → Month → Agenda**, or choose it in the settings. The calendar remembers your choice. In the month view, click a day to open it, and the arrows move by day, week, month or two weeks depending on the view.
+
+![Day, month and agenda views](docs/calendar-views.jpg)
 
 ### Calendars
 
@@ -147,7 +153,7 @@ Contributions are welcome. Please open an issue first for larger changes.
 ### Qué incluye
 
 - **Reloj**: analógico o digital. La aguja de segundos y el día de la semana del reloj digital usan el color de tu tema.
-- **Calendario semanal**: vista estilo Google Calendar, con bloques de colores y la línea roja de "ahora". La vista sigue la hora actual a lo largo del día. Puedes desplazarte para ver lo que pasó o lo que viene, y un minuto después de que paras vuelve a la hora actual.
+- **Calendario**: estilo Google Calendar, con cuatro vistas: **día**, **semana**, **mes** y **agenda** (las próximas dos semanas en lista). El día y la semana tienen bloques de colores y la línea roja de "ahora", que se mantiene a la vista a lo largo del día. Puedes desplazarte para ver lo que pasó o lo que viene, y un minuto después de que paras vuelve a la hora actual.
 - **Varios calendarios**: agrega cualquier dirección iCal (`.ics`) de Google, Outlook, Nextcloud, iCloud… y dale a cada uno su color.
 - **Spotify**: canción, artista, portada y controles. Toca la portada para abrir Spotify.
 - **Álbum de fotos**: presentación de una carpeta con transición suave. Toca para pasar a la siguiente.
@@ -157,7 +163,11 @@ Contributions are welcome. Please open an issue first for larger changes.
 
 ### Temas
 
-Rosa, Azul, Verde, Morado, Naranja y Grafito, más **Color de acento del sistema** y **Color personalizado**. Se eligen en **Extensiones → Desk Widgets → ⚙ Configuración**, donde también puedes elegir el **estilo del reloj** (analógico o digital), el tamaño, qué widgets mostrar, la carpeta de fotos (por defecto `Imágenes/Álbum`) y cada cuánto cambian.
+Rosa, Azul, Verde, Morado, Naranja y Grafito, más **Color de acento del sistema** y **Color personalizado**. Se eligen en **Extensiones → Desk Widgets → ⚙ Configuración**, donde también puedes elegir el **estilo del reloj** (analógico o digital), la **vista del calendario**, el tamaño, qué widgets mostrar, la carpeta de fotos (por defecto `Imágenes/Álbum`) y cada cuánto cambian.
+
+### Vistas del calendario
+
+Toca el botón de vista (**Semana**) en el calendario para pasar por **Día → Semana → Mes → Agenda**, o elígela en la configuración. El calendario recuerda tu elección. En la vista de mes, toca un día para abrirlo; las flechas avanzan un día, una semana, un mes o dos semanas según la vista.
 
 ### Agregar un calendario de Google
 
