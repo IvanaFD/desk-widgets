@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: desk-widgets\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 03:20-0600\n"
+"POT-Creation-Date: 2026-12-06 04:12-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,328 +17,346 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: extension/extension.js:323
+#. TRANSLATORS: date under the digital clock, in GLib strftime format
+#. (%B month name, %-d day number). E.g. Spanish: "%-d de %B".
+#: extension/extension.js:253
+msgid "%B %-d"
+msgstr ""
+
+#: extension/extension.js:272
 msgid "Dust grey"
 msgstr ""
 
-#: extension/extension.js:323
+#: extension/extension.js:272
 msgid "Rosy grey"
 msgstr ""
 
-#: extension/extension.js:323
+#: extension/extension.js:272
 msgid "Taupe"
 msgstr ""
 
-#: extension/extension.js:323
+#: extension/extension.js:272
 msgid "Dark taupe"
 msgstr ""
 
-#: extension/extension.js:324
+#: extension/extension.js:273
 msgid "Light olive"
 msgstr ""
 
-#: extension/extension.js:324
+#: extension/extension.js:273
 msgid "Olive"
 msgstr ""
 
-#: extension/extension.js:324
+#: extension/extension.js:273
 msgid "Wine"
 msgstr ""
 
-#: extension/extension.js:324
+#: extension/extension.js:273
 msgid "Burgundy"
 msgstr ""
 
-#: extension/extension.js:325
+#: extension/extension.js:274
 msgid "Tomato"
 msgstr ""
 
-#: extension/extension.js:325
+#: extension/extension.js:274
 msgid "Tangerine"
 msgstr ""
 
-#: extension/extension.js:325
+#: extension/extension.js:274
 msgid "Banana"
 msgstr ""
 
-#: extension/extension.js:325
+#: extension/extension.js:274
 msgid "Basil"
 msgstr ""
 
-#: extension/extension.js:326
+#: extension/extension.js:275
 msgid "Peacock"
 msgstr ""
 
-#: extension/extension.js:326
+#: extension/extension.js:275
 msgid "Blueberry"
 msgstr ""
 
-#: extension/extension.js:326
+#: extension/extension.js:275
 msgid "Grape"
 msgstr ""
 
-#: extension/extension.js:326
+#: extension/extension.js:275
 msgid "Flamingo"
 msgstr ""
 
-#: extension/extension.js:415
+#: extension/extension.js:364
 msgid "Today"
 msgstr ""
 
-#: extension/extension.js:478
+#: extension/extension.js:427
 msgid "Paste the iCal (.ics) address…"
 msgstr ""
 
-#: extension/extension.js:533
+#: extension/extension.js:482
 msgid "Invalid address"
 msgstr ""
 
-#: extension/extension.js:542
+#: extension/extension.js:491
 msgid "Not found (is it the public address?)"
 msgstr ""
 
-#: extension/extension.js:542
+#: extension/extension.js:491
 #, javascript-format
 msgid "HTTP error %d"
 msgstr ""
 
-#: extension/extension.js:545
+#: extension/extension.js:494
 msgid "Not an iCal calendar"
 msgstr ""
 
-#: extension/extension.js:581
+#: extension/extension.js:530
 msgid "(no title)"
 msgstr ""
 
-#: extension/extension.js:625
+#: extension/extension.js:574
 msgid "No calendars"
 msgstr ""
 
-#: extension/extension.js:625
+#: extension/extension.js:574
 #, javascript-format
 msgid "%d offline"
 msgstr ""
 
-#: extension/extension.js:733
+#: extension/extension.js:682
 msgid "Click ⚙ to add a calendar"
 msgstr ""
 
-#: extension/extension.js:842
+#: extension/extension.js:791
 msgid "Calendars"
 msgstr ""
 
-#: extension/extension.js:844
+#: extension/extension.js:793
 msgid "No calendars yet."
 msgstr ""
 
-#: extension/extension.js:857
+#: extension/extension.js:806
 msgid "Unnamed calendar"
 msgstr ""
 
-#: extension/extension.js:858
+#: extension/extension.js:807
 #, javascript-format
 msgid "%d events"
 msgstr ""
 
-#: extension/extension.js:858
+#: extension/extension.js:807
 msgid "Loading…"
 msgstr ""
 
-#: extension/extension.js:867
+#: extension/extension.js:816
 msgid "Remove?"
 msgstr ""
 
-#: extension/extension.js:914
+#: extension/extension.js:863
 msgid "Add calendar"
 msgstr ""
 
-#: extension/extension.js:917
+#: extension/extension.js:866
 msgid ""
 "Google Calendar → Settings → your calendar → Integrate calendar → “Secret "
 "address in iCal format”. Any .ics address works. Addresses and colours are "
 "stored only on this computer."
 msgstr ""
 
-#: extension/extension.js:933
+#: extension/extension.js:882
 msgid "That doesn’t look like an address (it must start with https://)"
 msgstr ""
 
-#: extension/extension.js:935
+#: extension/extension.js:884
 msgid "That calendar is already added"
 msgstr ""
 
-#: extension/extension.js:1031 extension/extension.js:1129
+#: extension/extension.js:980 extension/extension.js:1072
 msgid "Click to open"
 msgstr ""
 
-#: extension/extension.js:1208
+#: extension/extension.js:1151
 #, javascript-format
 msgid ""
 "Add photos to\n"
 "%s"
 msgstr ""
 
-#: extension/extension.js:1348 extension/prefs.js:126
+#: extension/extension.js:1291 extension/prefs.js:133
 msgid "To-do"
 msgstr ""
 
-#: extension/extension.js:1367
+#: extension/extension.js:1310
 msgid "Add a task…"
 msgstr ""
 
-#: extension/extension.js:1506
+#: extension/extension.js:1449
 msgid "Nothing to do"
 msgstr ""
 
-#: extension/extension.js:1665
+#: extension/extension.js:1635
 msgid "Album"
 msgstr ""
 
-#: extension/prefs.js:37
+#: extension/prefs.js:33
 msgid "Appearance"
 msgstr ""
 
-#: extension/prefs.js:40
+#: extension/prefs.js:36
 msgid "Colours"
 msgstr ""
 
-#: extension/prefs.js:41
+#: extension/prefs.js:37
 msgid "Accent used for buttons, today’s date, check boxes and titles."
 msgstr ""
 
-#: extension/prefs.js:46
+#: extension/prefs.js:42
 msgid "Pink"
 msgstr ""
 
-#: extension/prefs.js:46
+#: extension/prefs.js:42
 msgid "Blue"
 msgstr ""
 
-#: extension/prefs.js:46
+#: extension/prefs.js:42
 msgid "Green"
 msgstr ""
 
-#: extension/prefs.js:46
+#: extension/prefs.js:42
 msgid "Purple"
 msgstr ""
 
-#: extension/prefs.js:47
+#: extension/prefs.js:43
 msgid "Orange"
 msgstr ""
 
-#: extension/prefs.js:47
+#: extension/prefs.js:43
 msgid "Graphite"
 msgstr ""
 
-#: extension/prefs.js:48
+#: extension/prefs.js:44
 msgid "System accent colour"
 msgstr ""
 
-#: extension/prefs.js:48 extension/prefs.js:74
+#: extension/prefs.js:44 extension/prefs.js:70
 msgid "Custom colour"
 msgstr ""
 
-#: extension/prefs.js:51
+#: extension/prefs.js:47
 msgid "Theme"
 msgstr ""
 
-#: extension/prefs.js:74
+#: extension/prefs.js:70
 msgid "Pick any colour"
 msgstr ""
 
-#: extension/prefs.js:101
-msgid "Size"
-msgstr ""
-
-#: extension/prefs.js:104
-msgid "Widget size"
-msgstr ""
-
-#: extension/prefs.js:105
-msgid "Width of a small widget, in pixels"
-msgstr ""
-
-#: extension/prefs.js:117
-msgid "Widgets"
-msgstr ""
-
-#: extension/prefs.js:119
-msgid "Visible widgets"
-msgstr ""
-
-#: extension/prefs.js:122
+#: extension/prefs.js:97 extension/prefs.js:129
 msgid "Clock"
 msgstr ""
 
-#: extension/prefs.js:122
-msgid "Analog clock"
+#: extension/prefs.js:99
+msgid "Analog"
 msgstr ""
 
-#: extension/prefs.js:123
-msgid "Calendar"
+#: extension/prefs.js:99
+msgid "Digital"
 msgstr ""
 
-#: extension/prefs.js:123
-msgid "Week view of your iCal / Google calendars"
+#: extension/prefs.js:101
+msgid "Clock style"
+msgstr ""
+
+#: extension/prefs.js:108
+msgid "Size"
+msgstr ""
+
+#: extension/prefs.js:111
+msgid "Widget size"
+msgstr ""
+
+#: extension/prefs.js:112
+msgid "Width of a small widget, in pixels"
 msgstr ""
 
 #: extension/prefs.js:124
-msgid "Spotify"
-msgstr ""
-
-#: extension/prefs.js:124
-msgid "Now playing, with playback controls"
-msgstr ""
-
-#: extension/prefs.js:125
-msgid "Photos"
-msgstr ""
-
-#: extension/prefs.js:125
-msgid "Slideshow of a folder"
+msgid "Widgets"
 msgstr ""
 
 #: extension/prefs.js:126
-msgid "A checklist in the bottom-right corner"
+msgid "Visible widgets"
+msgstr ""
+
+#: extension/prefs.js:129
+msgid "Analog or digital clock"
+msgstr ""
+
+#: extension/prefs.js:130
+msgid "Calendar"
+msgstr ""
+
+#: extension/prefs.js:130
+msgid "Week view of your iCal / Google calendars"
+msgstr ""
+
+#: extension/prefs.js:131
+msgid "Spotify"
+msgstr ""
+
+#: extension/prefs.js:131
+msgid "Now playing, with playback controls"
+msgstr ""
+
+#: extension/prefs.js:132
+msgid "Photos"
+msgstr ""
+
+#: extension/prefs.js:132
+msgid "Slideshow of a folder"
 msgstr ""
 
 #: extension/prefs.js:133
+msgid "A checklist in the bottom-right corner"
+msgstr ""
+
+#: extension/prefs.js:140
 msgid "Photo album"
 msgstr ""
 
-#: extension/prefs.js:136
+#: extension/prefs.js:143
 msgid "Folder"
 msgstr ""
 
-#: extension/prefs.js:139
+#: extension/prefs.js:146
 msgid "Pictures/Album (default)"
 msgstr ""
 
-#: extension/prefs.js:144
+#: extension/prefs.js:151
 msgid "Choose…"
 msgstr ""
 
-#: extension/prefs.js:146
+#: extension/prefs.js:153
 msgid "Choose the photo folder"
 msgstr ""
 
-#: extension/prefs.js:163
+#: extension/prefs.js:170
 msgid "Use the default folder"
 msgstr ""
 
-#: extension/prefs.js:173
+#: extension/prefs.js:180
 msgid "Change photo every"
 msgstr ""
 
-#: extension/prefs.js:174
+#: extension/prefs.js:181
 msgid "Seconds"
 msgstr ""
 
-#: extension/prefs.js:181
+#: extension/prefs.js:188
 msgid "Your data"
 msgstr ""
 
-#: extension/prefs.js:182
+#: extension/prefs.js:189
 #, javascript-format
 msgid ""
 "Calendar addresses and to-dos are stored only on this computer, in %s. "
