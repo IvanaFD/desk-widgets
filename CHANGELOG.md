@@ -1,5 +1,11 @@
 # Changelog
 
+## 5
+
+- New: calendar views. Switch between day, week, month and agenda with the new button on the calendar, or in Settings → Appearance → Calendar view. The calendar remembers your choice.
+- Month view: click a day to open it. On small widgets, days show coloured dots instead of event names.
+- Small widgets: shorter calendar titles so they are not cut off.
+
 ## 4
 
 - New: digital clock style (weekday, time and date in your language; 12 h or 24 h). Choose it in Settings → Appearance → Clock style.
