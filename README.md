@@ -1,6 +1,6 @@
 # Desk Widgets
 
-Desktop widgets for GNOME Shell: an analog clock, a Google Calendar-style week view, Spotify controls, a photo album and a to-do list, with colour themes.
+Desktop widgets for GNOME Shell: an analog or digital clock, a Google Calendar-style week view, Spotify controls, a photo album and a to-do list, with colour themes.
 
 **[English](#english)** · **[Español](#español)**
 
@@ -12,7 +12,7 @@ Desktop widgets for GNOME Shell: an analog clock, a Google Calendar-style week v
 
 ### Features
 
-- **Clock**: analog clock; the second hand uses your theme colour.
+- **Clock**: analog or digital. The analog second hand and the digital weekday use your theme colour.
 - **Week calendar**: Google Calendar-style week view with coloured event blocks and a red "now" line. The view follows the current time as the day goes by. You can still scroll back or ahead, and a minute after you stop it returns to now.
 - **Multiple calendars**: add any iCal (`.ics`) address (Google, Outlook, Nextcloud, iCloud…) and give each one its own colour.
 - **Spotify**: song, artist, cover art and playback controls. Click the cover to open Spotify.
@@ -27,6 +27,12 @@ Pink, Blue, Green, Purple, Orange and Graphite, plus **System accent colour** an
 
 ![Themes](docs/themes.jpg)
 
+### Clock styles
+
+Analog or digital, chosen in the settings. The digital clock shows the weekday, the time and the date in your language, in 12 h or 24 h format.
+
+![Analog and digital clocks](docs/clocks.jpg)
+
 ### Settings
 
 Open **Extensions → Desk Widgets → ⚙ Settings**.
@@ -35,7 +41,7 @@ Open **Extensions → Desk Widgets → ⚙ Settings**.
 |---|---|
 | ![Appearance settings](docs/prefs-appearance.jpg) | ![Widgets settings](docs/prefs-widgets.jpg) |
 
-- **Appearance**: theme, custom colour and widget size.
+- **Appearance**: theme, custom colour, clock style and widget size.
 - **Widgets**: choose which widgets are shown, the photo folder (default `Pictures/Album`) and how often photos change.
 
 ### Calendars
@@ -140,7 +146,7 @@ Contributions are welcome. Please open an issue first for larger changes.
 
 ### Qué incluye
 
-- **Reloj**: reloj analógico; la aguja de segundos usa el color de tu tema.
+- **Reloj**: analógico o digital. La aguja de segundos y el día de la semana del reloj digital usan el color de tu tema.
 - **Calendario semanal**: vista estilo Google Calendar, con bloques de colores y la línea roja de "ahora". La vista sigue la hora actual a lo largo del día. Puedes desplazarte para ver lo que pasó o lo que viene, y un minuto después de que paras vuelve a la hora actual.
 - **Varios calendarios**: agrega cualquier dirección iCal (`.ics`) de Google, Outlook, Nextcloud, iCloud… y dale a cada uno su color.
 - **Spotify**: canción, artista, portada y controles. Toca la portada para abrir Spotify.
@@ -151,7 +157,7 @@ Contributions are welcome. Please open an issue first for larger changes.
 
 ### Temas
 
-Rosa, Azul, Verde, Morado, Naranja y Grafito, más **Color de acento del sistema** y **Color personalizado**. Se eligen en **Extensiones → Desk Widgets → ⚙ Configuración**, donde también puedes cambiar el tamaño, qué widgets mostrar, la carpeta de fotos (por defecto `Imágenes/Álbum`) y cada cuánto cambian.
+Rosa, Azul, Verde, Morado, Naranja y Grafito, más **Color de acento del sistema** y **Color personalizado**. Se eligen en **Extensiones → Desk Widgets → ⚙ Configuración**, donde también puedes elegir el **estilo del reloj** (analógico o digital), el tamaño, qué widgets mostrar, la carpeta de fotos (por defecto `Imágenes/Álbum`) y cada cuánto cambian.
 
 ### Agregar un calendario de Google
 
