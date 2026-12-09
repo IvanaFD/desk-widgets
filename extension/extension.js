@@ -328,22 +328,50 @@ function weekdayShort(d) {
     return (gdt(d).format('%a') ?? '').replace(/\.$/, '').toUpperCase();
 }
 
+function capitalize(t) {
+    return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+function sameDay(a, b) {
+    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+}
+
+function sameMonth(a, b) {
+    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
+}
+
+// "December 2026" or "Nov – Dec 2026"; short: "Dec" or "Nov – Dec"
+function rangeTitle(first, last, short = false) {
+    const year = short ? '' : ` ${last.getFullYear()}`;
+    return first.getMonth() === last.getMonth() && first.getFullYear() === last.getFullYear()
+        ? `${monthName(first, short)}${year}`
+        : `${monthName(first, true)} – ${monthName(last, true)}${year}`;
+}
+
+const VIEWS = ['day', 'week', 'month', 'agenda'];
+const VIEW_NAMES = {day: N_('Day'), week: N_('Week'), month: N_('Month'), agenda: N_('Agenda')};
+const AGENDA_DAYS = 14;
+
 class CalendarWidget {
-    constructor(cfg, session, width, height) {
+    constructor(cfg, session, width, height, view, onViewChanged) {
         this._cfg = cfg;
         this._session = session;
         this._width = width;
         this._height = height;
         this._data = new Map();
-        this._weekOffset = 0;
+        this._view = VIEWS.includes(view) ? view : 'week';
+        this._onViewChanged = onViewChanged;
+        this._anchor = null; // day being looked at; null means today
         this._settingsOpen = false;
         this._paletteFor = -1;
         this._confirmRemove = -1;
         this._grab = null;
-        this._lastWeekKey = '';
+        this._lastKey = '';
 
         const inner = width - 2 * 12;
-        this._colW = Math.floor((inner - GUTTER) / 7);
+        this._inner = inner;
+        this._bodyH = height - 2 * 12 - 30 - 6; // minus padding, header and spacing
+        this._narrow = inner < 380; // small widgets: shorter, smaller titles
 
         this.actor = new St.BoxLayout({
             style_class: 'wr-tile wr-wk',
@@ -356,6 +384,8 @@ class CalendarWidget {
         // header
         const header = new St.BoxLayout({style_class: 'wr-wk-header'});
         this._title = ellipsize(new St.Label({style_class: 'wr-wk-title', x_expand: true, y_align: Clutter.ActorAlign.CENTER}));
+        if (this._narrow)
+            this._title.style = 'font-size: 13px;';
         this._status = new St.Label({style_class: 'wr-wk-status', y_align: Clutter.ActorAlign.CENTER});
         const btn = (icon, cb) => {
             const b = new St.Button({style_class: 'wr-wk-btn', can_focus: false,
@@ -363,23 +393,34 @@ class CalendarWidget {
             b.connect('clicked', cb);
             return b;
         };
+        // switches Day → Week → Month → Agenda
+        this._viewBtn = new St.Button({style_class: 'wr-wk-today wr-wk-view', can_focus: false, y_align: Clutter.ActorAlign.CENTER});
+        this._viewBtn.connect('clicked', () => {
+            this._setView(VIEWS[(VIEWS.indexOf(this._view) + 1) % VIEWS.length]);
+            this._onViewChanged?.(this._view);
+        });
         const today = new St.Button({style_class: 'wr-wk-today', label: _('Today'), can_focus: false, y_align: Clutter.ActorAlign.CENTER});
         today.connect('clicked', () => {
             this._userScrollAt = 0;
-            this._goWeek(0);
+            this._go(null);
             this._follow();
         });
+        if (this._narrow) {
+            for (const b of [this._viewBtn, today])
+                b.style = 'padding: 3px 7px; font-size: 10px;';
+        }
         header.add_child(this._title);
         header.add_child(this._status);
+        header.add_child(this._viewBtn);
         header.add_child(today);
-        header.add_child(btn('go-previous-symbolic', () => this._goWeek(this._weekOffset - 1)));
-        header.add_child(btn('go-next-symbolic', () => this._goWeek(this._weekOffset + 1)));
+        header.add_child(btn('go-previous-symbolic', () => this._step(-1)));
+        header.add_child(btn('go-next-symbolic', () => this._step(1)));
         header.add_child(btn('view-refresh-symbolic', () => this._fetchAll()));
         this._gear = btn('emblem-system-symbolic', () => this._toggleSettings());
         header.add_child(this._gear);
         this.actor.add_child(header);
 
-        // week view
+        // day / week view (hour grid)
         this._weekView = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true, y_expand: true});
         this._daysHeader = new St.Widget({height: 46, width: inner});
         this._allDay = new St.Widget({width: inner});
@@ -407,6 +448,25 @@ class CalendarWidget {
         this._weekView.add_child(this._allDay);
         this._weekView.add_child(this._scroll);
         this.actor.add_child(this._weekView);
+
+        // month view
+        this._monthView = new St.Widget({width: inner, height: this._bodyH, visible: false});
+        this.actor.add_child(this._monthView);
+
+        // agenda view (list of upcoming events)
+        this._agendaList = new St.BoxLayout({style_class: 'wr-ag', orientation: Clutter.Orientation.VERTICAL, width: inner - 6});
+        this._agendaScroll = new St.ScrollView({
+            style_class: 'wr-wk-scroll',
+            hscrollbar_policy: St.PolicyType.NEVER,
+            vscrollbar_policy: St.PolicyType.AUTOMATIC,
+            overlay_scrollbars: true,
+            x_expand: true,
+            y_expand: true,
+            visible: false,
+        });
+        this._agendaScroll.set_child(this._agendaList);
+        autoHideScrollbar(this._agendaScroll);
+        this.actor.add_child(this._agendaScroll);
 
         // settings view (calendars and colours)
         this._settingsW = inner - 6;
@@ -450,6 +510,7 @@ class CalendarWidget {
             }
         });
 
+        this._showView();
         this._render();
         this._fetchAll();
         this._tick = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 30, () => {
@@ -538,22 +599,68 @@ class CalendarWidget {
 
     // ---------- navigation
 
-    _weekStart() {
-        const now = new Date();
-        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + 7 * this._weekOffset);
-        return d;
+    // the day being looked at (midnight)
+    _day() {
+        const a = this._anchor ?? new Date();
+        return new Date(a.getFullYear(), a.getMonth(), a.getDate());
     }
 
-    _goWeek(offset) {
-        this._weekOffset = offset;
+    _go(day) {
+        // back on today: follow the current date again as days go by
+        this._anchor = day && sameDay(day, new Date()) ? null : day;
         if (this._settingsOpen)
             this._toggleSettings(false);
         else
             this._render();
     }
 
-    // ---------- week rendering
+    _step(dir) {
+        const d = this._day();
+        if (this._view === 'month')
+            d.setMonth(d.getMonth() + dir, 1);
+        else
+            d.setDate(d.getDate() + dir * {day: 1, week: 7, agenda: AGENDA_DAYS}[this._view]);
+        if (this._view === 'month' && sameMonth(d, new Date()))
+            this._go(null);
+        else
+            this._go(d);
+    }
+
+    _setView(view) {
+        if (!VIEWS.includes(view) || view === this._view)
+            return;
+        this._view = view;
+        this._lastKey = '';
+        if (this._settingsOpen)
+            this._toggleSettings(false);
+        else {
+            this._showView();
+            this._render();
+        }
+    }
+
+    // called when the setting changes (e.g. from the preferences window)
+    setView(view) {
+        this._setView(view);
+    }
+
+    _showView() {
+        const open = this._settingsOpen;
+        const grid = this._view === 'day' || this._view === 'week';
+        this._weekView.visible = !open && grid;
+        this._monthView.visible = !open && this._view === 'month';
+        this._agendaScroll.visible = !open && this._view === 'agenda';
+        this._settingsScroll.visible = open;
+        this._viewBtn.label = _(VIEW_NAMES[this._view]);
+    }
+
+    _renderStatus() {
+        const cals = this._cfg.calendars;
+        const errors = cals.filter(c => this._data.get(c.url)?.error).length;
+        this._status.text = !cals.length ? _('No calendars') : errors ? `⚠ ${_('%d offline').format(errors)}` : '';
+    }
+
+    // ---------- rendering
 
     _render() {
         if (!this.actor)
@@ -562,26 +669,42 @@ class CalendarWidget {
             this._renderSettings();
             return;
         }
+        this._renderStatus();
+        if (this._view === 'month')
+            this._renderMonth();
+        else if (this._view === 'agenda')
+            this._renderAgenda();
+        else
+            this._renderGrid();
+    }
+
+    // Day and week views: an hour grid with one column per day
+    _renderGrid() {
         const now = new Date();
-        const start = this._weekStart();
+        const nDays = this._view === 'day' ? 1 : 7;
+        const start = this._day();
+        if (nDays === 7)
+            start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
         const end = new Date(start);
-        end.setDate(end.getDate() + 7);
+        end.setDate(end.getDate() + nDays);
         const last = new Date(end.getTime() - 1);
-        this._title.text = start.getMonth() === last.getMonth()
-            ? `${monthName(start)} ${start.getFullYear()}`
-            : `${monthName(start, true)} – ${monthName(last, true)} ${last.getFullYear()}`;
+        if (nDays === 1) {
+            // TRANSLATORS: day view title, in GLib strftime format (%a short weekday,
+            // %b short month, %-d day number). E.g. Spanish: "%a %-d de %b".
+            this._title.text = capitalize(gdt(start).format(this._narrow ? '%a %-d' : _('%a, %b %-d')) ?? '');
+        } else {
+            this._title.text = rangeTitle(start, last, this._narrow);
+        }
 
         const cals = this._cfg.calendars;
-        const errors = cals.filter(c => this._data.get(c.url)?.error).length;
-        this._status.text = !cals.length ? _('No calendars') : errors ? `⚠ ${_('%d offline').format(errors)}` : '';
-
         const events = this._collect(start, end);
-        const cw = this._colW;
-        const todayIdx = now >= start && now < end ? Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - start) / DAY_MS) : -1;
+        const cw = Math.floor((this._inner - GUTTER) / nDays);
+        const todayIdx = now >= start && now < end ? Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - start) / DAY_MS) : -1;
+        this._showsNow = todayIdx >= 0;
 
         // day header
         this._daysHeader.destroy_all_children();
-        for (let i = 0; i < 7; i++) {
+        for (let i = 0; i < nDays; i++) {
             const d = new Date(start);
             d.setDate(start.getDate() + i);
             const col = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, width: cw, x: GUTTER + i * cw, y: 0});
@@ -597,7 +720,7 @@ class CalendarWidget {
         const rowsUsed = [];
         for (const ev of allDay) {
             const a = Math.max(0, Math.floor((ev.start - start) / DAY_MS));
-            const b = Math.min(7, Math.ceil((ev.end - start) / DAY_MS));
+            const b = Math.min(nDays, Math.ceil((ev.end - start) / DAY_MS));
             if (b <= a)
                 continue;
             let row = 0;
@@ -623,19 +746,19 @@ class CalendarWidget {
         // hour grid
         this._viewport.destroy_all_children();
         const gridH = 24 * HORA_PX;
-        this._viewport.add_child(new St.Widget({width: GUTTER + 7 * cw, height: gridH, x: 0, y: 0}));
+        this._viewport.add_child(new St.Widget({width: GUTTER + nDays * cw, height: gridH, x: 0, y: 0}));
         for (let h = 0; h < 24; h++) {
-            this._viewport.add_child(new St.Widget({style_class: 'wr-wk-line', x: GUTTER, y: h * HORA_PX, width: 7 * cw, height: 1}));
+            this._viewport.add_child(new St.Widget({style_class: 'wr-wk-line', x: GUTTER, y: h * HORA_PX, width: nDays * cw, height: 1}));
             if (h > 0) {
                 this._viewport.add_child(new St.Label({style_class: 'wr-wk-hour', text: hourLabel(h),
                     x: 0, y: h * HORA_PX - 7, width: GUTTER - 6}));
             }
         }
-        for (let i = 0; i <= 7; i++)
+        for (let i = 0; i <= nDays; i++)
             this._viewport.add_child(new St.Widget({style_class: 'wr-wk-vline', x: GUTTER + i * cw, y: 0, width: 1, height: gridH}));
 
         // timed events, per day, sharing the width when they overlap
-        for (let i = 0; i < 7; i++) {
+        for (let i = 0; i < nDays; i++) {
             const day0 = new Date(start);
             day0.setDate(start.getDate() + i);
             const day1 = new Date(day0);
@@ -684,10 +807,10 @@ class CalendarWidget {
                 text: _('Click ⚙ to add a calendar'), x: GUTTER + 10, y: 8 * HORA_PX + 10}));
         }
 
-        // scroll position: on first render or when the week changes
-        const weekKey = start.toDateString();
-        if (weekKey !== this._lastWeekKey) {
-            this._lastWeekKey = weekKey;
+        // scroll position: on first render or when the days shown change
+        const key = `${this._view}|${start.toDateString()}`;
+        if (key !== this._lastKey) {
+            this._lastKey = key;
             if (todayIdx >= 0) {
                 this._userScrollAt = 0;
                 this._follow();
@@ -697,10 +820,152 @@ class CalendarWidget {
         }
     }
 
+    // Month view: a grid of days; each shows as many events as fit.
+    // Clicking a day opens it in the day view.
+    _renderMonth() {
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const day = this._day();
+        const first = new Date(day.getFullYear(), day.getMonth(), 1);
+        const lead = (first.getDay() + 6) % 7;
+        const weeks = Math.ceil((lead + new Date(day.getFullYear(), day.getMonth() + 1, 0).getDate()) / 7);
+        const gridStart = new Date(first);
+        gridStart.setDate(1 - lead);
+        const gridEnd = new Date(gridStart);
+        gridEnd.setDate(gridStart.getDate() + 7 * weeks);
+        this._title.text = `${monthName(first, this._narrow)} ${first.getFullYear()}`;
+        this._showsNow = false;
+
+        const events = this._collect(gridStart, gridEnd);
+        const mv = this._monthView;
+        mv.destroy_all_children();
+        const headH = 16;
+        const cellW = Math.floor(this._inner / 7);
+        const cellH = Math.floor((this._bodyH - headH) / weeks);
+        const chipH = 14;
+        const maxChips = Math.max(0, Math.floor((cellH - 24) / chipH));
+
+        for (let i = 0; i < 7; i++) {
+            const d = new Date(gridStart);
+            d.setDate(gridStart.getDate() + i);
+            mv.add_child(new St.Label({style_class: 'wr-wk-dow wr-mo-dow', text: weekdayShort(d),
+                x: i * cellW, y: 0, width: cellW}));
+        }
+        for (let n = 0; n < 7 * weeks; n++) {
+            const d0 = new Date(gridStart);
+            d0.setDate(gridStart.getDate() + n);
+            const d1 = new Date(d0);
+            d1.setDate(d0.getDate() + 1);
+            const other = d0.getMonth() !== first.getMonth();
+            const cell = new St.Button({
+                style_class: `wr-mo-cell${other ? ' other' : ''}`,
+                can_focus: false,
+                x: (n % 7) * cellW + 1,
+                y: headH + Math.floor(n / 7) * cellH + 1,
+                width: cellW - 2,
+                height: cellH - 2,
+                clip_to_allocation: true,
+            });
+            const box = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, style_class: 'wr-mo-box',
+                x_expand: true, y_expand: true, y_align: Clutter.ActorAlign.START});
+            const isToday = d0.getTime() === today.getTime();
+            box.add_child(new St.Label({style_class: `wr-mo-num${isToday ? ' today' : ''}`,
+                text: String(d0.getDate()), x_align: Clutter.ActorAlign.CENTER}));
+            const dayEvents = events.filter(e => e.start < d1 && e.end > d0)
+                .sort((a, b) => b.allDay - a.allDay || a.start - b.start);
+            if (maxChips < 2) {
+                // small cells: one coloured dot per event
+                const dots = new St.BoxLayout({style_class: 'wr-mo-dots', x_align: Clutter.ActorAlign.CENTER});
+                for (const ev of dayEvents.slice(0, 4))
+                    dots.add_child(new St.Widget({style_class: 'wr-mo-dot', style: `background-color: ${ev.color};`}));
+                box.add_child(dots);
+            }
+            const shown = maxChips < 2 ? 0 : dayEvents.length > maxChips ? maxChips - 1 : dayEvents.length;
+            for (const ev of dayEvents.slice(0, shown)) {
+                box.add_child(ellipsize(new St.Label({
+                    style_class: 'wr-mo-ev',
+                    style: `background-color: ${ev.color}; color: ${textOn(ev.color)};`,
+                    text: ev.title,
+                    width: cellW - 8,
+                })));
+            }
+            if (maxChips >= 2 && dayEvents.length > shown) {
+                box.add_child(ellipsize(new St.Label({style_class: 'wr-mo-more',
+                    text: _('+%d more').format(dayEvents.length - shown), width: cellW - 8})));
+            }
+            cell.set_child(box);
+            cell.connect('clicked', () => {
+                this._anchor = sameDay(d0, new Date()) ? null : d0;
+                this._setView('day');
+                this._onViewChanged?.(this._view);
+            });
+            mv.add_child(cell);
+        }
+    }
+
+    // Agenda view: the next two weeks as a list, day by day
+    _renderAgenda() {
+        const now = new Date();
+        const start = this._day();
+        const end = new Date(start);
+        end.setDate(end.getDate() + AGENDA_DAYS);
+        this._title.text = rangeTitle(start, new Date(end.getTime() - 1), this._narrow);
+        this._showsNow = false;
+
+        const events = this._collect(start, end);
+        const list = this._agendaList;
+        list.destroy_all_children();
+        const tomorrow = new Date(now);
+        tomorrow.setDate(now.getDate() + 1);
+        let any = false;
+        for (let i = 0; i < AGENDA_DAYS; i++) {
+            const d0 = new Date(start);
+            d0.setDate(start.getDate() + i);
+            const d1 = new Date(d0);
+            d1.setDate(d0.getDate() + 1);
+            const dayEvents = events.filter(e => e.start < d1 && e.end > d0)
+                .sort((a, b) => b.allDay - a.allDay || a.start - b.start);
+            if (!dayEvents.length)
+                continue;
+            any = true;
+            const isToday = sameDay(d0, now);
+            // TRANSLATORS: agenda day heading, in GLib strftime format (%A weekday,
+            // %B month, %-d day number). E.g. Spanish: "%A %-d de %B".
+            let label = capitalize(gdt(d0).format(_('%A, %B %-d')) ?? '');
+            if (isToday)
+                label = `${_('Today')} · ${label}`;
+            else if (sameDay(d0, tomorrow))
+                label = `${_('Tomorrow')} · ${label}`;
+            const head = new St.Button({style_class: `wr-ag-day${isToday ? ' today' : ''}`, can_focus: false,
+                x_align: Clutter.ActorAlign.START});
+            head.set_child(ellipsize(new St.Label({text: label})));
+            head.connect('clicked', () => {
+                this._anchor = isToday ? null : d0;
+                this._setView('day');
+                this._onViewChanged?.(this._view);
+            });
+            list.add_child(head);
+            for (const ev of dayEvents) {
+                const row = new St.BoxLayout({style_class: `wr-ag-row${ev.end <= now ? ' past' : ''}`});
+                row.add_child(new St.Widget({style_class: 'wr-ag-dot', style: `background-color: ${ev.color};`,
+                    y_align: Clutter.ActorAlign.CENTER}));
+                const time = ev.allDay || ev.start < d0 ? _('All day') : `${hhmm(ev.start)} – ${hhmm(ev.end)}`;
+                row.add_child(new St.Label({style_class: 'wr-ag-time', text: time, y_align: Clutter.ActorAlign.CENTER}));
+                row.add_child(ellipsize(new St.Label({style_class: 'wr-ag-title', text: ev.title, x_expand: true,
+                    y_align: Clutter.ActorAlign.CENTER})));
+                list.add_child(row);
+            }
+        }
+        if (!any) {
+            list.add_child(new St.Label({style_class: 'wr-wk-empty wr-ag-empty',
+                text: this._cfg.calendars.length ? _('No events in the next two weeks') : _('Click ⚙ to add a calendar')}));
+        }
+    }
+
     // Keeps the "now" line in view (~30% from the top) unless the user
     // scrolled less than a minute ago.
     _follow() {
-        if (this._weekOffset !== 0 || this._settingsOpen)
+        if (!this._showsNow || this._settingsOpen || !this._weekView.visible)
             return;
         if (Date.now() - (this._userScrollAt || 0) < 60000)
             return;
@@ -778,8 +1043,7 @@ class CalendarWidget {
         this._confirmRemove = -1;
         if (!open)
             this._stopEditing();
-        this._weekView.visible = !open;
-        this._settingsScroll.visible = open;
+        this._showView();
         this._gear.child.icon_name = open ? 'object-select-symbolic' : 'emblem-system-symbolic';
         this._render();
     }
@@ -1495,8 +1759,8 @@ function themeCss(accent, light) {
     const [tr, tg, tb] = hexToRgb(mix('#160e14', accent, 0.06));
     return `
 .wr-tile { background-color: rgba(${tr}, ${tg}, ${tb}, 0.58); }
-.wr-music-src, .wr-todo-title, .wr-todo-add, .wr-wk-dow.today, .wr-wk-set-title, .wr-dclock-day { color: ${light}; }
-.wr-btn-play, .wr-todo-check.checked, .wr-wk-num.today { background-color: ${accent}; }
+.wr-music-src, .wr-todo-title, .wr-todo-add, .wr-wk-dow.today, .wr-wk-set-title, .wr-dclock-day, .wr-ag-day.today { color: ${light}; }
+.wr-btn-play, .wr-todo-check.checked, .wr-wk-num.today, .wr-mo-num.today { background-color: ${accent}; }
 .wr-btn-play:hover { background-color: ${mix(accent, '#ffffff', 0.12)}; }
 .wr-todo-check { border: 2px solid ${accent}; }
 .wr-todo-check:hover { background-color: rgba(${r}, ${g}, ${b}, 0.3); }
@@ -1514,7 +1778,13 @@ export default class DeskWidgets extends Extension {
         this._loadThemeCss();
         this._build();
 
-        this._settingsId = this._settings.connect('changed', () => this._queueRebuild());
+        this._settingsId = this._settings.connect('changed', (_s, key) => {
+            // switching the calendar view doesn't need to rebuild everything
+            if (key === 'calendar-view')
+                this._cal?.setView(this._settings.get_string(key));
+            else
+                this._queueRebuild();
+        });
         this._ifaceId = this._iface.connect('changed', (_s, key) => {
             if (key === 'clock-format' || (key === 'accent-color' && this._settings.get_string('theme') === 'system'))
                 this._queueRebuild();
@@ -1648,7 +1918,8 @@ export default class DeskWidgets extends Extension {
                 ? new DigitalClockWidget() : new ClockWidget();
         }
         if (s.get_boolean('show-calendar'))
-            this._cal = new CalendarWidget(this._cfg, this._session, WIDE, TILE * 2 + GAP);
+            this._cal = new CalendarWidget(this._cfg, this._session, WIDE, TILE * 2 + GAP,
+                s.get_string('calendar-view'), view => s.set_string('calendar-view', view));
         if (s.get_boolean('show-music'))
             this._music = new MusicWidget(this._session);
         if (s.get_boolean('show-photos'))

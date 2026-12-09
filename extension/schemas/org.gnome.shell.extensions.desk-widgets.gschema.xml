@@ -28,6 +28,12 @@
       <summary>Clock style</summary>
     </key>
 
+    <key name="calendar-view" type="s">
+      <choices><choice value="day"/><choice value="week"/><choice value="month"/><choice value="agenda"/></choices>
+      <default>'week'</default>
+      <summary>Calendar view</summary>
+    </key>
+
     <key name="show-clock" type="b"><default>true</default><summary>Show the clock</summary></key>
     <key name="show-calendar" type="b"><default>true</default><summary>Show the calendar</summary></key>
     <key name="show-music" type="b"><default>true</default><summary>Show the Spotify widget</summary></key>

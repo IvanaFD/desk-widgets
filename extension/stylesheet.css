@@ -100,6 +100,31 @@
 .wr-wk-now-dot { background-color: #ea4335; border-radius: 99px; }
 .wr-wk-empty { color: rgba(255, 255, 255, 0.55); font-size: 12px; }
 
+/* month view */
+.wr-mo-dow { text-align: center; }
+.wr-mo-cell { border-radius: 8px; background-color: rgba(255, 255, 255, 0.04); }
+.wr-mo-cell:hover { background-color: rgba(255, 255, 255, 0.1); }
+.wr-mo-cell.other { background-color: transparent; }
+.wr-mo-cell.other .wr-mo-num { color: rgba(255, 255, 255, 0.35); }
+.wr-mo-box { spacing: 2px; padding: 3px; }
+.wr-mo-num { color: rgba(255, 255, 255, 0.9); font-size: 11px; padding: 1px 5px; border-radius: 99px; }
+.wr-mo-num.today { color: #ffffff; font-weight: 700; }
+.wr-mo-ev { border-radius: 3px; font-size: 8px; font-weight: 700; padding: 0 3px; height: 12px; }
+.wr-mo-dots { spacing: 3px; padding-top: 2px; }
+.wr-mo-dot { width: 6px; height: 6px; border-radius: 99px; }
+.wr-mo-more { color: rgba(255, 255, 255, 0.6); font-size: 8px; font-weight: 700; padding-left: 3px; }
+
+/* agenda view */
+.wr-ag { spacing: 4px; padding: 2px 4px 8px 4px; }
+.wr-ag-day { color: rgba(255, 255, 255, 0.75); font-size: 11px; font-weight: 800; padding: 8px 6px 2px 6px; border-radius: 6px; }
+.wr-ag-day:hover { background-color: rgba(255, 255, 255, 0.08); }
+.wr-ag-row { spacing: 10px; padding: 6px 10px; border-radius: 10px; background-color: rgba(255, 255, 255, 0.05); }
+.wr-ag-row.past { opacity: 0.5; }
+.wr-ag-dot { width: 10px; height: 10px; border-radius: 99px; }
+.wr-ag-time { color: rgba(255, 255, 255, 0.65); font-size: 10px; min-width: 76px; }
+.wr-ag-title { color: #ffffff; font-size: 12px; font-weight: 600; }
+.wr-ag-empty { padding: 30px 10px; }
+
 .wr-wk-settings { spacing: 10px; padding: 6px 8px 8px 8px; }
 .wr-wk-set-title { font-size: 13px; font-weight: 800; }
 .wr-wk-set-title.add { padding-top: 8px; }

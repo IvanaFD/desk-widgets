@@ -23,13 +23,13 @@ export default class DeskWidgetsPrefs extends ExtensionPreferences {
         window._settings = settings; // keep alive while the window is open
         window.set_default_size(620, 640);
 
-        window.add(this._appearancePage(settings));
+        window.add(this._appearancePage(settings, window));
         window.add(this._widgetsPage(settings));
     }
 
     // ---------- Appearance
 
-    _appearancePage(settings) {
+    _appearancePage(settings, window) {
         const page = new Adw.PreferencesPage({title: _('Appearance'), icon_name: 'applications-graphics-symbolic'});
 
         const group = new Adw.PreferencesGroup({
@@ -105,6 +105,26 @@ export default class DeskWidgetsPrefs extends ExtensionPreferences {
         styleRow.connect('notify::selected', () => settings.set_string('clock-style', styles[styleRow.selected][0]));
         clockGroup.add(styleRow);
 
+        const calGroup = new Adw.PreferencesGroup({title: _('Calendar')});
+        page.add(calGroup);
+        const views = [['day', _('Day')], ['week', _('Week')], ['month', _('Month')], ['agenda', _('Agenda')]];
+        const viewRow = new Adw.ComboRow({
+            title: _('Calendar view'),
+            subtitle: _('You can also switch it from the button on the calendar'),
+            model: Gtk.StringList.new(views.map(([, label]) => label)),
+        });
+        const syncView = () => {
+            const i = views.findIndex(([id]) => id === settings.get_string('calendar-view'));
+            if (i >= 0 && viewRow.selected !== i)
+                viewRow.selected = i;
+        };
+        syncView();
+        viewRow.connect('notify::selected', () => settings.set_string('calendar-view', views[viewRow.selected][0]));
+        // the widget's button changes it too: keep this row in step
+        const viewId = settings.connect('changed::calendar-view', syncView);
+        window.connect('close-request', () => settings.disconnect(viewId));
+        calGroup.add(viewRow);
+
         const sizeGroup = new Adw.PreferencesGroup({title: _('Size')});
         page.add(sizeGroup);
         const size = new Adw.SpinRow({
@@ -127,7 +147,7 @@ export default class DeskWidgetsPrefs extends ExtensionPreferences {
         page.add(shown);
         for (const [key, title, subtitle] of [
             ['show-clock', _('Clock'), _('Analog or digital clock')],
-            ['show-calendar', _('Calendar'), _('Week view of your iCal / Google calendars')],
+            ['show-calendar', _('Calendar'), _('Day, week, month or agenda view of your iCal / Google calendars')],
             ['show-music', _('Spotify'), _('Now playing, with playback controls')],
             ['show-photos', _('Photos'), _('Slideshow of a folder')],
             ['show-todo', _('To-do'), _('A checklist in the bottom-right corner')],
